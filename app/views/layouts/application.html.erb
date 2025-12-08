@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Pomodoro Timer</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="bg-yellow-100 flex flex-col items-center justify-center h-screen">
+    <h1 class="text-4xl font-bold mb-6">Pomodoro Timer</h1>
+
+    <%= yield %>
+
+    <!-- TEXT TIMER -->
+    <div id="timer" class="text-6xl font-mono text-red-600 mb-4">25:00</div>
+
+    <!-- BUTTONS -->
+    <div class="flex space-x-4">
+      <button onclick="startTimer()" class="px-4 py-2 bg-blue-500 text-white rounded">
+        Start
+      </button>
+
+      <button onclick="pauseTimer()" class="px-4 py-2 bg-blue-500 text-white rounded">
+        Pause
+      </button>
+
+      <button onclick="clearTimer()" class="px-4 py-2 bg-blue-500 text-white rounded">
+        Clear
+      </button>
+    </div>
+
+   <!--TODO: Tomato hourglass animation --> 
+    <%
+=begin%>
+ <!-- TOMATO TIMER VISUAL (stacked SVGs) -->
+    <div class="relative w-40 h-40 mx-auto mt-8">
+
+      <!-- FILL LAYER (ANIMATED) -->
+      <div id="tomato-fill-container" class="absolute inset-0 overflow-hidden">
+        <svg viewBox="0 0 64 64" class="w-full h-full">
+          <!-- FILLED TOMATO SVG -->
+          <path
+            d="M32 2C24 2 18 7 18 7C13 5 8 6 6 7C3 8 1 10 1 13C1 14 2 15 4 16C4 16 6 17 6 19C6 21 4 22 4 22C4 22 2 23 2 25C2 27 4 29 6 29C6 29 8 30 8 32C8 34 6 35 6 35C4 36 3 37 3 39C3 42 5 44 8 45C10 46 13 46 15 45C15 45 17 44 18 44C18 44 18 47 20 49C22 51 25 52 28 52C31 52 34 51 36 49C38 47 38 44 38 44C39 44 41 45 41 45C43 46 45 46 47 45C50 44 52 42 52 39C52 37 51 36 49 35C49 35 47 34 47 32C47 30 49 29 49 29C51 29 53 27 53 25C53 23 51 22 51 22C49 21 47 21 47 19C47 17 49 16 49 16C51 15 53 14 53 13C53 10 51 8 48 7C44 6 39 5 34 7C34 7 28 2 32 2Z"
+            fill="#ef4444"
+          />
+        </svg>
+      </div>
+
+      <!-- OUTLINE LAYER (ON TOP) -->
+      <div class="absolute inset-0 pointer-events-none">
+        <svg viewBox="0 0 64 64" class="w-full h-full">
+          <path
+            d="m 61.166939,31.014551 c -1.213,-21.0859996 -12.106,-24.1689996 -20.888,-24.1699996 h -10e-4 c -2.219,10e-4 -4.301,0.197 -6.06,0.351 -0.015,-0.959 0.026,-1.986 0.187,-3.121 0.003,-0.016 -0.004,-0.03 -0.006,-0.045 0.002,-0.008 0.006,-0.016 0.006,-0.024 0,-0.353 -0.664,-0.64 -1.486,-0.64 -0.82,0 -1.484,0.287 -1.484,0.64 a 24.454,24.454 0 0 1 -0.917,3.371 c -11.587,0.07 -26.8499997,1.908 -29.1799997,22.9219996 -1.69000002,15.251 13.2049997,29.067 29.9619997,29.067 16.757,0 30.748,-13.025 29.867,-28.351 m -26.325,-20.862 c 0.409,-0.036 0.833,-0.073 1.269,-0.108 -0.524,0.211 -1.033,0.43 -1.512,0.65 -0.035,-0.158 -0.059,-0.346 -0.091,-0.514 l 0.334,-0.028 m -5.559,0.238 c -0.131,0.273 -0.259,0.535 -0.382,0.776 a 9.36,9.36 0 0 0 -0.933,-0.742 c 0.438,-0.015 0.876,-0.025 1.315,-0.034 m 22.571,37.301 c -5.205,5.513 -12.697,8.674 -20.554,8.674 -8.007,0 -15.96,-3.544 -21.276,-9.48 -4.3069997,-4.811 -6.3329997,-10.584 -5.7039997,-16.257 1.181,-10.648 5.8919997,-15.734 11.9379997,-18.143 5.858,-1.088 11.37,0.91 11.37,0.91 0,0 -12.529,-3.11 -17.442,12.988 6.183,-9.639 16.823,-6.802 19.622,-10.355 0,6.869 4.992,3.536 7.515,6.63 3.246,3.978 4.434,11.106 8.168,12.51 -3.678,-7.896 2.344,-7.588 -6.117,-18.185 4.457,2.769 6.768,-0.033 12.854,2.462 -5.207,-8.511 -13.537,-6.05 -13.537,-6.05 0,0 3.39,-3.089 6.984,-3.003 6.072,1.418 11.657,6.189 12.498,20.795 0.342,5.965 -1.902,11.826 -6.319,16.504 z"
+            fill="black"
+            stroke="black"
+            stroke-width="1.5"
+          />
+        </svg>
+      </div>
+
+    </div> 
+<%
+=end%>
+
+    <!-- TIMER LOGIC -->
+    <script type="module">
+      import { updateTomatoFill } from 'timer_fill';
+      let time = 25 * 60;
+      let interval = null;
+      let running = false;
+
+      function updateDisplay() {
+        const minutes = Math.floor(time / 60).toString().padStart(2, "0");
+        const seconds = (time % 60).toString().padStart(2, "0");
+        document.getElementById("timer").innerText = `${minutes}:${seconds}`;
+
+        // percent = 1 → full, 0 → empty
+        const percent = time / (25 * 60);
+        updateTomatoFill(percent);
+      }
+
+      function startTimer() {
+        if (running) return;
+        running = true;
+
+        interval = setInterval(() => {
+          if (time <= 0) {
+            clearInterval(interval);
+            running = false;
+            alert("Pomodoro finished!");
+            return;
+          }
+          time--;
+          updateDisplay();
+        }, 1000);
+      }
+
+      function pauseTimer() {
+        clearInterval(interval);
+        running = false;
+      }
+
+      function clearTimer() {
+        clearInterval(interval);
+        running = false;
+        time = 25 * 60;
+        updateDisplay();
+      }
+
+      window.startTimer = startTimer;
+      window.pauseTimer = pauseTimer;
+      window.clearTimer = clearTimer;
+
+      updateDisplay();
+    </script>
+
+  </body>
+</html>
